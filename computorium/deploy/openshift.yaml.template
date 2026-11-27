@@ -1,0 +1,107 @@
+# Review/render placeholders before use. No routes/images are registered by WP01.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: computorium-api }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: computorium-api } }
+  template:
+    metadata: { labels: { app: computorium-api } }
+    spec:
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: api
+          image: __COMPUTORIUM_API_IMAGE_DIGEST__
+          ports: [{ name: http, containerPort: 8000 }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          envFrom: [{ secretRef: { name: computorium-api-runtime } }]
+          env:
+            - { name: DJANGO_DEBUG, value: "false" }
+            - { name: SERVICE_SLUG, value: computorium }
+            - { name: DJANGO_ALLOWED_HOSTS, value: "holon.ma,computorium-api,localhost,127.0.0.1" }
+            - { name: CSRF_TRUSTED_ORIGINS, value: "https://holon.ma" }
+            - { name: HOLON_PROVISIONING_ENABLED, value: "false" }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }
+          readinessProbe: { httpGet: { path: /computorium-api/health/ready, port: http }, initialDelaySeconds: 3, timeoutSeconds: 3 }
+          livenessProbe: { httpGet: { path: /computorium-api/health, port: http }, initialDelaySeconds: 10, timeoutSeconds: 2 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: computorium-api }
+spec:
+  selector: { app: computorium-api }
+  ports: [{ name: http, port: 8000, targetPort: http }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: computorium-web }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: computorium-web } }
+  template:
+    metadata: { labels: { app: computorium-web } }
+    spec:
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: web
+          image: __COMPUTORIUM_WEB_IMAGE_DIGEST__
+          ports: [{ name: http, containerPort: 3000 }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }
+          readinessProbe: { httpGet: { path: /computorium, port: http }, initialDelaySeconds: 3, timeoutSeconds: 2 }
+          livenessProbe: { httpGet: { path: /computorium, port: http }, initialDelaySeconds: 10, timeoutSeconds: 2 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: next-cache, mountPath: /srv/web/.next/cache }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: next-cache, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: computorium-web }
+spec:
+  selector: { app: computorium-web }
+  ports: [{ name: http, port: 3000, targetPort: http }]
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata: { name: holon-computorium-business }
+spec:
+  host: holon.ma
+  path: /computorium-api/api/v1
+  to: { kind: Service, name: computorium-api }
+  port: { targetPort: http }
+  tls: { termination: edge, insecureEdgeTerminationPolicy: Redirect }
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata: { name: holon-computorium-health }
+spec:
+  host: holon.ma
+  path: /computorium-api/health
+  to: { kind: Service, name: computorium-api }
+  port: { targetPort: http }
+  tls: { termination: edge, insecureEdgeTerminationPolicy: Redirect }
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata: { name: holon-computorium-web }
+spec:
+  host: holon.ma
+  path: /computorium
+  to: { kind: Service, name: computorium-web }
+  port: { targetPort: http }
+  tls: { termination: edge, insecureEdgeTerminationPolicy: Redirect }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: computorium-api-ingress }
+spec:
+  podSelector: { matchLabels: { app: computorium-api } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: openshift-ingress } }
+        - podSelector: { matchLabels: { app: auth } }
+      ports: [{ protocol: TCP, port: 8000 }]

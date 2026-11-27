@@ -1,0 +1,70 @@
+# Unapplied contribution. Combine with the CURRENT Holon root Compose file.
+# Paths are explicit because Compose resolves relative paths from its first file.
+services:
+  computorium-db-init:
+    build:
+      context: ${COMPUTORIUM_SOURCE_ROOT:?absolute path to computorium source}
+      dockerfile: backend/Dockerfile
+    user: "10001"
+    entrypoint: ["/srv/scripts/ensure-database.sh"]
+    restart: "no"
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      POSTGRES_USER: ${COMPUTORIUM_DB_ADMIN_USER:?initializer-only credential}
+      POSTGRES_PASSWORD: ${COMPUTORIUM_DB_ADMIN_PASSWORD:?initializer-only credential}
+      SERVICE_DB_NAME: computorium_db
+      SERVICE_DB_OWNER: computorium_migrator
+      SERVICE_DB_OWNER_PASSWORD: ${COMPUTORIUM_MIGRATION_PASSWORD:?required}
+      SERVICE_DB_APP_USER: computorium_app
+      SERVICE_DB_APP_PASSWORD: ${COMPUTORIUM_APP_PASSWORD:?required}
+    depends_on:
+      postgres: { condition: service_started }
+    networks: [sase_network]
+
+  computorium-migrate:
+    build: { context: "${COMPUTORIUM_SOURCE_ROOT:?required}", dockerfile: backend/Dockerfile }
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    restart: "no"
+    environment: &computorium_environment
+      DJANGO_SECRET_KEY: ${COMPUTORIUM_DJANGO_SECRET_KEY:?required}
+      DJANGO_DEBUG: "false"
+      DJANGO_ALLOWED_HOSTS: holon.ma,localhost,127.0.0.1,computorium-api
+      SERVICE_SLUG: computorium
+      DATABASE_URL: ${COMPUTORIUM_MIGRATION_DATABASE_URL:?migration role URL}
+      AUTH_REDIS_URL: redis://redis:6379/0
+      CSRF_TRUSTED_ORIGINS: https://holon.ma,http://localhost:3109,http://localhost:8010
+      CORS_ALLOWED_ORIGINS: http://localhost:3109
+      HOLON_PROVISIONING_ENABLED: "false"
+    depends_on:
+      computorium-db-init: { condition: service_completed_successfully }
+    networks: [sase_network]
+
+  computorium-api:
+    build: { context: "${COMPUTORIUM_SOURCE_ROOT:?required}", dockerfile: backend/Dockerfile }
+    environment:
+      <<: *computorium_environment
+      DATABASE_URL: ${COMPUTORIUM_APP_DATABASE_URL:?restricted runtime role URL}
+    ports: ["127.0.0.1:8010:8000"]
+    depends_on:
+      computorium-migrate: { condition: service_completed_successfully }
+      redis: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/computorium-api/health/ready',timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [sase_network]
+
+  computorium-web:
+    build:
+      context: ${COMPUTORIUM_SOURCE_ROOT:?required}
+      dockerfile: frontend/Dockerfile
+      args:
+        SERVICE_SLUG: computorium
+        NEXT_PUBLIC_API_ORIGIN: http://localhost:8010
+        NEXT_PUBLIC_PORTAL_ORIGIN: http://localhost:8001
+    ports: ["127.0.0.1:3109:3000"]
+    depends_on:
+      computorium-api: { condition: service_healthy }
+    networks: [sase_network]

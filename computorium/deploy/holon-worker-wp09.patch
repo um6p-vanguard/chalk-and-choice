@@ -1,0 +1,11 @@
+diff --git a/SASE_INTRA/holon-worker/shared/holon_tasks/registry.py b/SASE_INTRA/holon-worker/shared/holon_tasks/registry.py
+--- a/SASE_INTRA/holon-worker/shared/holon_tasks/registry.py
++++ b/SASE_INTRA/holon-worker/shared/holon_tasks/registry.py
+@@ -151,6 +151,7 @@
+         prepare="foundation.worker_tasks.prepare_deadline_job",
+     ),
+     _spec("computorium", "foundation.worker_tasks", "sweep_expired_attempts", "sweep_expired_attempts", "computorium"),
++    _spec("computorium", "foundation.worker_tasks", "evaluate_submission", "evaluate_submission", "computorium"),
+     _spec("asterion", _asterion, "get_available_validators", "assign_validators"),
+     _spec(
+         "asterion",

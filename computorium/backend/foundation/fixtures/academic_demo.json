@@ -1,0 +1,450 @@
+[
+  {
+    "model": "foundation.principal",
+    "pk": 1001,
+    "fields": {
+      "normalized_email": "learner@computorium.example",
+      "display_name": "Learner",
+      "local_active": true,
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "foundation.servicemembership",
+    "pk": "7b6c258d-4d16-5a1d-84c3-8b8456421033",
+    "fields": {
+      "principal": 1001,
+      "role": "participant",
+      "status": "active",
+      "provisioned_by": "synthetic-fixture",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.principal",
+    "pk": 1002,
+    "fields": {
+      "normalized_email": "educator@computorium.example",
+      "display_name": "Educator",
+      "local_active": true,
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "foundation.servicemembership",
+    "pk": "48ea170d-8f09-553d-9d9d-d1e042bd2137",
+    "fields": {
+      "principal": 1002,
+      "role": "educator",
+      "status": "active",
+      "provisioned_by": "synthetic-fixture",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.principal",
+    "pk": 1003,
+    "fields": {
+      "normalized_email": "unassigned@computorium.example",
+      "display_name": "Unassigned",
+      "local_active": true,
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "foundation.servicemembership",
+    "pk": "91af288d-24b9-56fb-aaf9-77535ebe0d0a",
+    "fields": {
+      "principal": 1003,
+      "role": "educator",
+      "status": "active",
+      "provisioned_by": "synthetic-fixture",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.principal",
+    "pk": 1004,
+    "fields": {
+      "normalized_email": "other-learner@computorium.example",
+      "display_name": "Other Learner",
+      "local_active": true,
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "foundation.servicemembership",
+    "pk": "aa085be9-58dc-59fd-becc-5c1e9c664ae3",
+    "fields": {
+      "principal": 1004,
+      "role": "participant",
+      "status": "active",
+      "provisioned_by": "synthetic-fixture",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.principal",
+    "pk": 1005,
+    "fields": {
+      "normalized_email": "course-admin@computorium.example",
+      "display_name": "Course Admin",
+      "local_active": true,
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "foundation.servicemembership",
+    "pk": "3630b227-58e9-5e9f-b8be-642388c63249",
+    "fields": {
+      "principal": 1005,
+      "role": "service_admin",
+      "status": "active",
+      "provisioned_by": "synthetic-fixture",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.course",
+    "pk": "44aae7b8-d84c-56ac-a8a0-4e44bb6df6ec",
+    "fields": {
+      "code": "COMP101",
+      "title": "Introduction to Programming",
+      "description": "Synthetic WP01 course fixture.",
+      "status": "active",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.course",
+    "pk": "d4bb90a6-9239-562f-a740-ab01c12cee56",
+    "fields": {
+      "code": "COMP201",
+      "title": "Algorithms and Data Structures",
+      "description": "Synthetic WP01 course fixture.",
+      "status": "active",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.courseoffering",
+    "pk": "f419b310-edd2-5d59-9308-3810234dd597",
+    "fields": {
+      "course": "44aae7b8-d84c-56ac-a8a0-4e44bb6df6ec",
+      "academic_year": 2026,
+      "term": "fall",
+      "delivery_key": "main",
+      "starts_at": "2026-09-01T00:00:00Z",
+      "ends_at": "2026-12-31T00:00:00Z",
+      "timezone": "Africa/Casablanca",
+      "status": "active",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.section",
+    "pk": "175dfef8-929e-5261-b3e4-c35bbb66a49c",
+    "fields": {
+      "offering": "f419b310-edd2-5d59-9308-3810234dd597",
+      "code": "A",
+      "title": "Section A",
+      "status": "active",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.section",
+    "pk": "3a5b9123-f271-5af8-936c-dc0438b9d801",
+    "fields": {
+      "offering": "f419b310-edd2-5d59-9308-3810234dd597",
+      "code": "B",
+      "title": "Section B",
+      "status": "active",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.courseoffering",
+    "pk": "86c58902-3918-572e-a96e-c9bf84f1206f",
+    "fields": {
+      "course": "d4bb90a6-9239-562f-a740-ab01c12cee56",
+      "academic_year": 2026,
+      "term": "fall",
+      "delivery_key": "main",
+      "starts_at": "2026-09-01T00:00:00Z",
+      "ends_at": "2026-12-31T00:00:00Z",
+      "timezone": "Africa/Casablanca",
+      "status": "active",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.section",
+    "pk": "83469cba-a4fc-5da7-81f7-560dfd489a77",
+    "fields": {
+      "offering": "86c58902-3918-572e-a96e-c9bf84f1206f",
+      "code": "N",
+      "title": "Section N",
+      "status": "active",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.courseoffering",
+    "pk": "60e669a2-77ca-5cac-94d3-584775c22c06",
+    "fields": {
+      "course": "44aae7b8-d84c-56ac-a8a0-4e44bb6df6ec",
+      "academic_year": 2027,
+      "term": "spring",
+      "delivery_key": "main",
+      "starts_at": "2027-01-01T00:00:00Z",
+      "ends_at": "2027-06-01T00:00:00Z",
+      "timezone": "Africa/Casablanca",
+      "status": "planned",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.section",
+    "pk": "0de01c7c-ff1d-5659-b090-e861ea6dafd4",
+    "fields": {
+      "offering": "60e669a2-77ca-5cac-94d3-584775c22c06",
+      "code": "A",
+      "title": "Section A",
+      "status": "active",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.enrollment",
+    "pk": "a2871bfd-6f4b-5e72-a38e-1cf45b89f597",
+    "fields": {
+      "principal": 1001,
+      "offering": "f419b310-edd2-5d59-9308-3810234dd597",
+      "status": "active",
+      "admitted_at": "2026-09-01T00:00:00Z",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.enrollmentperiod",
+    "pk": "f3a6b4b9-0fd0-5927-9f5e-c7b1d5b66f68",
+    "fields": {
+      "offering": "f419b310-edd2-5d59-9308-3810234dd597",
+      "enrollment": "a2871bfd-6f4b-5e72-a38e-1cf45b89f597",
+      "section": "175dfef8-929e-5261-b3e4-c35bbb66a49c",
+      "status": "active",
+      "valid_from": "2026-09-01T00:00:00Z",
+      "valid_until": null,
+      "reason": "Synthetic academic isolation fixture",
+      "actor": 1005,
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.enrollment",
+    "pk": "07dadf6f-7197-57b0-90b3-995abecec9da",
+    "fields": {
+      "principal": 1001,
+      "offering": "86c58902-3918-572e-a96e-c9bf84f1206f",
+      "status": "active",
+      "admitted_at": "2026-09-01T00:00:00Z",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.enrollmentperiod",
+    "pk": "75f7dbda-4f4c-571d-9a4b-66c8f06b982e",
+    "fields": {
+      "offering": "86c58902-3918-572e-a96e-c9bf84f1206f",
+      "enrollment": "07dadf6f-7197-57b0-90b3-995abecec9da",
+      "section": "83469cba-a4fc-5da7-81f7-560dfd489a77",
+      "status": "active",
+      "valid_from": "2026-09-01T00:00:00Z",
+      "valid_until": null,
+      "reason": "Synthetic academic isolation fixture",
+      "actor": 1005,
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.enrollment",
+    "pk": "b73d0463-4876-5482-a9f0-8d7f40ff8ed9",
+    "fields": {
+      "principal": 1001,
+      "offering": "60e669a2-77ca-5cac-94d3-584775c22c06",
+      "status": "active",
+      "admitted_at": "2026-09-01T00:00:00Z",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.enrollmentperiod",
+    "pk": "98f02de2-ee23-56fd-9089-0a61492c0191",
+    "fields": {
+      "offering": "60e669a2-77ca-5cac-94d3-584775c22c06",
+      "enrollment": "b73d0463-4876-5482-a9f0-8d7f40ff8ed9",
+      "section": "0de01c7c-ff1d-5659-b090-e861ea6dafd4",
+      "status": "active",
+      "valid_from": "2026-09-01T00:00:00Z",
+      "valid_until": null,
+      "reason": "Synthetic academic isolation fixture",
+      "actor": 1005,
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.enrollment",
+    "pk": "bd914d0c-806b-5016-b1c3-c883c8cb69e6",
+    "fields": {
+      "principal": 1002,
+      "offering": "86c58902-3918-572e-a96e-c9bf84f1206f",
+      "status": "active",
+      "admitted_at": "2026-09-01T00:00:00Z",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.enrollmentperiod",
+    "pk": "2015da1b-127c-5ee3-8b43-854f0b6faf7d",
+    "fields": {
+      "offering": "86c58902-3918-572e-a96e-c9bf84f1206f",
+      "enrollment": "bd914d0c-806b-5016-b1c3-c883c8cb69e6",
+      "section": "83469cba-a4fc-5da7-81f7-560dfd489a77",
+      "status": "active",
+      "valid_from": "2026-09-01T00:00:00Z",
+      "valid_until": null,
+      "reason": "Synthetic academic isolation fixture",
+      "actor": 1005,
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.enrollment",
+    "pk": "afd44c29-115b-5bb6-b354-36c0601c749d",
+    "fields": {
+      "principal": 1004,
+      "offering": "f419b310-edd2-5d59-9308-3810234dd597",
+      "status": "active",
+      "admitted_at": "2026-09-01T00:00:00Z",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.enrollmentperiod",
+    "pk": "049d2448-64dc-54d5-963b-f88bab5d9127",
+    "fields": {
+      "offering": "f419b310-edd2-5d59-9308-3810234dd597",
+      "enrollment": "afd44c29-115b-5bb6-b354-36c0601c749d",
+      "section": "3a5b9123-f271-5af8-936c-dc0438b9d801",
+      "status": "active",
+      "valid_from": "2026-09-01T00:00:00Z",
+      "valid_until": null,
+      "reason": "Synthetic academic isolation fixture",
+      "actor": 1005,
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.teachingassignment",
+    "pk": "46e186f8-a641-5bec-b4d3-0e7dec9fc3e0",
+    "fields": {
+      "principal": 1002,
+      "offering": "f419b310-edd2-5d59-9308-3810234dd597",
+      "section": "175dfef8-929e-5261-b3e4-c35bbb66a49c",
+      "role": "instructor",
+      "valid_from": "2026-09-01T00:00:00Z",
+      "valid_until": null,
+      "revoked_at": null,
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.courseadministration",
+    "pk": "e69cfaa5-bfb1-5728-9155-70d79951ebff",
+    "fields": {
+      "course": "44aae7b8-d84c-56ac-a8a0-4e44bb6df6ec",
+      "principal": 1005,
+      "valid_from": "2026-09-01T00:00:00Z",
+      "valid_until": null,
+      "revoked_at": null,
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.auditevent",
+    "pk": "33f3cc0c-202e-548f-8be1-1588a29900f8",
+    "fields": {
+      "created_at": "2026-09-01T00:00:00Z",
+      "actor": null,
+      "operator": "synthetic-fixture",
+      "machine_actor": "",
+      "course": "44aae7b8-d84c-56ac-a8a0-4e44bb6df6ec",
+      "offering": null,
+      "action": "course_admin.synthetic_fixture",
+      "target_type": "CourseAdministration",
+      "target_id": "e69cfaa5-bfb1-5728-9155-70d79951ebff",
+      "reason": "Synthetic local fixture, not a production grant",
+      "changes": {
+        "principal_id": 1005
+      }
+    }
+  }
+]

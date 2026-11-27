@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.holon.invalid/judge/v1/result.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "holon.judge.result.v1"
+    },
+    "owner": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$"
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "evaluation_part_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "request_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "issuer": {
+      "const": "holon-shared-judge"
+    },
+    "key_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$"
+    },
+    "evaluator_version": {
+      "const": "python.v1"
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "operational_failure",
+        "cancelled"
+      ]
+    },
+    "failure_code": {
+      "enum": [
+        null,
+        "private_input_unavailable",
+        "invalid_private_suite",
+        "sandbox_unavailable",
+        "sandbox_interrupted"
+      ]
+    },
+    "question_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "suite_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "suite_version_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "runtime_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "harness_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "resource_profile": {
+      "enum": [
+        "python-standard",
+        "python-extended"
+      ]
+    },
+    "started_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+    },
+    "finished_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "outcome": {
+            "enum": [
+              "passed",
+              "wrong_answer",
+              "import_error",
+              "runtime_error",
+              "time_limit",
+              "memory_limit",
+              "process_limit",
+              "output_limit"
+            ]
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "wall_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000
+              },
+              "cpu_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60000
+              },
+              "peak_memory_bytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 536870912
+              },
+              "output_bytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 262144
+              }
+            },
+            "required": [
+              "wall_ms",
+              "cpu_ms",
+              "peak_memory_bytes",
+              "output_bytes"
+            ]
+          }
+        },
+        "required": [
+          "case_id",
+          "outcome",
+          "metrics"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 8
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{86}$"
+    }
+  },
+  "required": [
+    "schema_version",
+    "owner",
+    "job_id",
+    "evaluation_part_id",
+    "correlation_id",
+    "request_digest",
+    "receipt_id",
+    "issuer",
+    "key_id",
+    "evaluator_version",
+    "status",
+    "failure_code",
+    "question_digest",
+    "source_digest",
+    "suite_digest",
+    "suite_version_id",
+    "runtime_digest",
+    "harness_digest",
+    "resource_profile",
+    "started_at",
+    "finished_at",
+    "cases",
+    "result_digest",
+    "signature"
+  ]
+}

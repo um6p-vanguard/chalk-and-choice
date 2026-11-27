@@ -1,0 +1,3 @@
+# Build with the shared source from the same reviewed platform checkpoint as Worker.
+celery==5.5.3
+django-celery-beat==2.9.0

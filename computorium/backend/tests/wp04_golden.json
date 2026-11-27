@@ -1,0 +1,14 @@
+[
+  {
+    "course": "COMP101",
+    "digest": "8fe8094b6703229d1e6c4a6970eaeddc678e79aa12811448c3dcee4a39c61cc3",
+    "id": "b3308ab3-f68c-5689-9985-5be0da404468",
+    "public_digest": "18ecff85132b24a23e99c29933d92005eb97739cce2ee0b816066ddeb959d36b"
+  },
+  {
+    "course": "COMP201",
+    "digest": "133c919eb7b50d563b31eff0d730fcc3618e3d4113bbadaae503c9d06d1255ef",
+    "id": "303423f9-8fe4-55aa-809d-bfc937b195d6",
+    "public_digest": "ebb4763568ddc0bec4620b05f0f9fde20e7993e58a5d10a2c869c36ef82a22f9"
+  }
+]

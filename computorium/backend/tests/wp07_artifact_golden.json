@@ -1,0 +1,64 @@
+{
+  "digest": "3d50894760b563eac8a71584b5bfa439a5d74243ba34a301d3e50b5e3b61fb25",
+  "manifest": {
+    "answers": [
+      {
+        "kind": "plot_artifact",
+        "task_part_id": "330b350f-1029-55a9-89ea-2cb70f92c770",
+        "value": {
+          "artifact_id": {
+            "byte_size": 80,
+            "id": "1ec80df5-89fa-51d3-b475-51006c60c8b1",
+            "media_type": "image/png",
+            "purpose": "plot",
+            "sha256": "a17d41881869977b84e10e1fa380acda2d3d35d61fe0b2e20278c65f03f4b246",
+            "source_artifact_id": "641b9e0d-5ad2-5cd8-94a1-15e54246ee6e",
+            "source_sha256": "cd6b6682dc6c494d7698603cf764fa7e47692e3f3a55c9780de30456e30495b1"
+          },
+          "source_artifact_id": {
+            "byte_size": 23,
+            "id": "641b9e0d-5ad2-5cd8-94a1-15e54246ee6e",
+            "media_type": "text/plain",
+            "purpose": "source",
+            "sha256": "cd6b6682dc6c494d7698603cf764fa7e47692e3f3a55c9780de30456e30495b1"
+          }
+        }
+      },
+      {
+        "kind": "file_artifact",
+        "task_part_id": "b48ad03a-a52d-5138-b0c9-8d60db0a5bc1",
+        "value": {
+          "artifact_id": {
+            "byte_size": 16,
+            "id": "27d52605-5755-5b24-8801-6a3ca86f523c",
+            "media_type": "text/plain",
+            "purpose": "file_response",
+            "sha256": "849a5b1779a30555a6b5b3720637499c042a26616b7bfc7d43f2138e1b5c22cb"
+          }
+        }
+      },
+      {
+        "kind": "code_function",
+        "task_part_id": "bf29d82e-03ea-50c1-80d2-589e4533014a",
+        "value": {
+          "source_artifact_id": {
+            "byte_size": 30,
+            "id": "d359ec93-d9a5-5a4b-baa7-2d38b25181e1",
+            "media_type": "text/plain",
+            "purpose": "source",
+            "sha256": "8d5531e7d69b4ead31214bdeddb5f0cb1062133ee9554d666e57c974ab7e2266"
+          }
+        }
+      },
+      {
+        "kind": "numeric",
+        "task_part_id": "e4411f5a-60c3-5229-abb2-a2fbf28df27f",
+        "value": "-0.375"
+      }
+    ],
+    "assessment_version_id": "1b49dd74-519e-50ec-8be4-05b3e4ef651a",
+    "attempt_id": "d6fc40c3-de7d-5027-a8b5-43268e7eb434",
+    "content_version_id": "e7fb42ca-9ac2-55df-9645-ca5caaa4a902",
+    "schema_version": 2
+  }
+}

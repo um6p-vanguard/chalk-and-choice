@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "newton_criteria": [
+    {
+      "key": "convergence_criterion",
+      "name": "Convergence Criterion",
+      "description": "Explain the numerical method policy",
+      "max_points": "1.5000",
+      "feedback": "public",
+      "evaluation": "manual"
+    },
+    {
+      "key": "numerical_tolerance",
+      "name": "Numerical Tolerance",
+      "description": "Explain the numerical method policy",
+      "max_points": "2.0000",
+      "feedback": "public",
+      "evaluation": "automatic"
+    },
+    {
+      "key": "failure_handling",
+      "name": "Failure Handling",
+      "description": "Explain the numerical method policy",
+      "max_points": "1.5000",
+      "feedback": "public",
+      "evaluation": "manual"
+    }
+  ],
+  "courses": {
+    "COMP101": {
+      "outcomes": [
+        {
+          "code": "LO-BINARY-REASONING",
+          "statement": "Explain binary-search invariants, implementation and boundary behavior."
+        },
+        {
+          "code": "LO-NEWTON-ROBUSTNESS",
+          "statement": "State convergence, numerical tolerance and safe failure handling for Newton method."
+        }
+      ],
+      "mappings": [
+        {
+          "outcome_code": "LO-BINARY-REASONING",
+          "part_key": "binary-search",
+          "criterion_key": "loop_invariant"
+        },
+        {
+          "outcome_code": "LO-BINARY-REASONING",
+          "part_key": "binary-search",
+          "criterion_key": "implementation"
+        },
+        {
+          "outcome_code": "LO-BINARY-REASONING",
+          "part_key": "binary-search",
+          "criterion_key": "boundaries"
+        },
+        {
+          "outcome_code": "LO-NEWTON-ROBUSTNESS",
+          "part_key": "newton-root",
+          "criterion_key": "convergence_criterion"
+        },
+        {
+          "outcome_code": "LO-NEWTON-ROBUSTNESS",
+          "part_key": "newton-root",
+          "criterion_key": "numerical_tolerance"
+        },
+        {
+          "outcome_code": "LO-NEWTON-ROBUSTNESS",
+          "part_key": "newton-root",
+          "criterion_key": "failure_handling"
+        }
+      ]
+    },
+    "COMP201": {
+      "outcomes": [
+        {
+          "code": "LO-ALGORITHM-CORRECTNESS",
+          "statement": "Explain correctness of the complete search task in this algorithms course."
+        },
+        {
+          "code": "LO-NUMERICAL-REASONING",
+          "statement": "Justify the numerical tolerance selected for this course problem."
+        }
+      ],
+      "mappings": [
+        {
+          "outcome_code": "LO-ALGORITHM-CORRECTNESS",
+          "part_key": "binary-search",
+          "criterion_key": "__part__"
+        },
+        {
+          "outcome_code": "LO-NUMERICAL-REASONING",
+          "part_key": "newton-root",
+          "criterion_key": "numerical_tolerance"
+        }
+      ]
+    }
+  }
+}

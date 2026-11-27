@@ -1,0 +1,299 @@
+diff --git a/SASE_INTRA/holon-worker/shared/holon_tasks/registry.py b/SASE_INTRA/holon-worker/shared/holon_tasks/registry.py
+--- a/SASE_INTRA/holon-worker/shared/holon_tasks/registry.py
++++ b/SASE_INTRA/holon-worker/shared/holon_tasks/registry.py
+@@ -1,6 +1,7 @@
+ """Explicit task allowlist. No service implementation is imported here."""
+ 
+ from dataclasses import dataclass
++from typing import Optional
+ 
+ 
+ @dataclass(frozen=True)
+@@ -10,15 +11,17 @@
+     handler: str
+     queue: str
+     atomic: bool = True
+-
+-
+-def _spec(service, module, function, name, queue=None, atomic=True):
++    prepare: Optional[str] = None
++
++
++def _spec(service, module, function, name, queue=None, atomic=True, prepare=None):
+     return TaskSpec(
+         f"holon.{service}.{name}.v1",
+         service,
+         f"{module}.{function}",
+         queue or service,
+         atomic,
++        prepare,
+     )
+ 
+ 
+@@ -143,6 +146,11 @@
+         "count_users",
+         "steps.default",
+     ),
++    _spec(
++        "computorium", "foundation.worker_tasks", "finalize_attempt", "finalize_attempt", "computorium",
++        prepare="foundation.worker_tasks.prepare_deadline_job",
++    ),
++    _spec("computorium", "foundation.worker_tasks", "sweep_expired_attempts", "sweep_expired_attempts", "computorium"),
+     _spec("asterion", _asterion, "get_available_validators", "assign_validators"),
+     _spec(
+         "asterion",
+@@ -186,7 +194,7 @@
+     ),
+ )
+ BY_NAME = {spec.name: spec for spec in TASKS}
+-BY_HANDLER = {spec.handler: spec for spec in TASKS}
++BY_HANDLER = {spec.handler: spec for spec in TASKS if spec.service != "computorium"}
+ ALIASES = {
+     "ticketing.notifications.deliver": BY_HANDLER[
+         "app.modules.notifications.infrastructure.tasks.deliver_notification"
+@@ -202,6 +210,7 @@
+     "asterion",
+     "steps.default",
+     "steps.heavy",
++    "computorium",
+     "scheduled",
+ )
+ 
+@@ -213,9 +222,11 @@
+ def task_routes():
+     routes = {SEND_EMAIL: {"queue": "notifications"}}
+     for spec in TASKS:
+-        routes[spec.name] = routes[spec.handler] = {"queue": spec.queue}
++        routes[spec.name] = {"queue": spec.queue}
++        if spec.handler in BY_HANDLER:
++            routes[spec.handler] = routes[spec.name]
+     for alias, spec in ALIASES.items():
+         routes[alias] = {"queue": spec.queue}
+-    for service in ("asterion", "steps", "auth", "astra"):
++    for service in ("asterion", "steps", "auth", "astra", "computorium"):
+         routes[f"holon.{service}.flush_outbox.v1"] = {"queue": "scheduled"}
+     return routes
+diff --git a/SASE_INTRA/holon-worker/shared/holon_tasks/django_app/outbox.py b/SASE_INTRA/holon-worker/shared/holon_tasks/django_app/outbox.py
+--- a/SASE_INTRA/holon-worker/shared/holon_tasks/django_app/outbox.py
++++ b/SASE_INTRA/holon-worker/shared/holon_tasks/django_app/outbox.py
+@@ -21,6 +21,7 @@
+     name = spec.name if spec else task_name
+     options = dict(options or {})
+     task_id = str(options.pop("task_id", None) or uuid4())
++    publish_on_commit = options.pop("publish_on_commit", True)
+     if options.get("countdown") is not None:
+         # ETA must be fixed when queued, not when an outbox retry publishes it.
+         options["eta"] = timezone.now() + timedelta(seconds=options.pop("countdown"))
+@@ -43,7 +44,8 @@
+         json_value(kwargs or {}),
+     ):
+         raise ValueError("A task_id cannot be reused for a different job.")
+-    transaction.on_commit(lambda: publish_pending(task_id=task_id))
++    if publish_on_commit:
++        transaction.on_commit(lambda: publish_pending(task_id=task_id))
+     return current_app.AsyncResult(task_id)
+ 
+ 
+diff --git a/SASE_INTRA/holon-worker/shared/holon_tasks/django_app/views.py b/SASE_INTRA/holon-worker/shared/holon_tasks/django_app/views.py
+--- a/SASE_INTRA/holon-worker/shared/holon_tasks/django_app/views.py
++++ b/SASE_INTRA/holon-worker/shared/holon_tasks/django_app/views.py
+@@ -28,7 +28,7 @@
+         if not secret:
+             return JsonResponse({"error": "worker_auth_not_configured"}, status=503)
+         if not compare_digest(
+-            request.headers.get("Authorization", ""), f"Bearer {secret}"
++            request.headers.get("Authorization", "").encode(), f"Bearer {secret}".encode()
+         ):
+             return JsonResponse(
+                 {"error": "service_authentication_required"}, status=403
+@@ -50,6 +50,17 @@
+     spec = resolve_task(job.task_name)
+     if not spec or spec.service != settings.HOLON_SERVICE_NAME:
+         return JsonResponse({"error": "task_not_allowed"}, status=404)
++    prepared = None
++    if spec.prepare:
++        existing = JobExecution.objects.filter(pk=job.job_id).first()
++        if existing and existing.fingerprint != job.fingerprint:
++            return JsonResponse({"error": "job_id_conflict"}, status=409)
++        if not existing or existing.status != "completed":
++            try:
++                prepared = import_string(spec.prepare)(job)
++            except Exception as exc:
++                logger.error("Owner task preparation failed: %s %s %s", spec.name, job.job_id, type(exc).__name__)
++                return JsonResponse({"error": "job_preparation_failed"}, status=500)
+     with job_lock(job.job_id) as acquired:
+         if not acquired:
+             return JsonResponse({"error": "job_already_running"}, status=423)
+@@ -80,20 +91,21 @@
+         try:
+             if spec.atomic:
+                 with transaction.atomic():
+-                    _execute(job, spec, receipt)
++                    _execute(job, spec, receipt, prepared)
+             else:
+-                _execute(job, spec, receipt)
++                _execute(job, spec, receipt, prepared)
+         except Exception as exc:
+             JobExecution.objects.filter(pk=job.job_id).update(
+                 status="failed", error_type=type(exc).__name__
+             )
+-            logger.exception(
+-                "Owner task failed",
++            logger.error(
++                "Owner task failed: %s", type(exc).__name__,
+                 extra={
+                     "job_id": job.job_id,
+                     "task_name": spec.name,
+                     "correlation_id": job.correlation_id,
+                 },
++                exc_info=spec.service != "computorium",
+             )
+             return JsonResponse(
+                 {"error": "job_execution_failed"}, status=500 if spec.atomic else 422
+@@ -107,11 +119,11 @@
+         )
+ 
+ 
+-def _execute(job, spec, receipt):
++def _execute(job, spec, receipt, prepared):
+     task = import_string(spec.handler)
+     with capture_notifications() as notifications:
+         task.push_request(
+-            id=job.job_id, correlation_id=job.correlation_id, called_directly=True
++            id=job.job_id, correlation_id=job.correlation_id, called_directly=True, holon_prepared=prepared
+         )
+         try:
+             result = task.run(*restore_json(job.args), **restore_json(job.kwargs))
+diff --git a/SASE_INTRA/holon-worker/worker/client.py b/SASE_INTRA/holon-worker/worker/client.py
+--- a/SASE_INTRA/holon-worker/worker/client.py
++++ b/SASE_INTRA/holon-worker/worker/client.py
+@@ -20,6 +20,7 @@
+     "ticketing": "http://sase-ticketing:8000/internal/async/",
+     "auth": "http://fastapi-app:80/internal/async/",
+     "astra": "http://astra-back:8000/astra-connect-api/internal/async/",
++    "computorium": "http://computorium-api:8000/computorium-api/internal/async/",
+ }
+ 
+ 
+diff --git a/SASE_INTRA/holon-worker/worker/celery_app.py b/SASE_INTRA/holon-worker/worker/celery_app.py
+--- a/SASE_INTRA/holon-worker/worker/celery_app.py
++++ b/SASE_INTRA/holon-worker/worker/celery_app.py
+@@ -6,7 +6,7 @@
+ from celery import Celery
+ from celery.signals import task_failure, worker_ready
+ from holon_tasks.messages import restore_json
+-from holon_tasks.registry import ALIASES, QUEUES, SEND_EMAIL, TASKS, task_routes
++from holon_tasks.registry import ALIASES, BY_HANDLER, QUEUES, SEND_EMAIL, TASKS, task_routes
+ from kombu import Queue
+ 
+ from .client import RetryableJobError, call_owner
+@@ -49,8 +49,9 @@
+                 "schedule": 10.0,
+                 "options": {"queue": "scheduled"},
+             }
+-            for service in ("steps", "asterion", "auth", "astra")
+-            if service != "astra" or os.environ.get("HOLON_ASTRA_TOKEN")
++            for service in ("steps", "asterion", "auth", "astra", "computorium")
++            if service not in {"astra", "computorium"}
++            or os.environ.get(f"HOLON_{service.upper()}_TOKEN")
+         },
+         "ticketing-notifications-outbox": {
+             "task": "holon.ticketing.publish_outbox.v1",
+@@ -101,7 +102,8 @@
+ for spec in TASKS:
+     _register(spec, spec.name)
+     # Aliases allow stored schedules and existing producers to migrate safely.
+-    _register(spec, spec.handler)
++    if spec.handler in BY_HANDLER:
++        _register(spec, spec.handler)
+ 
+ for alias, spec in ALIASES.items():
+     _register(spec, alias)
+@@ -126,7 +128,7 @@
+     app.task(name=f"holon.{service}.flush_outbox.v1", **RETRY_OPTIONS)(flush)
+ 
+ 
+-for service in ("steps", "asterion", "auth", "astra"):
++for service in ("steps", "asterion", "auth", "astra", "computorium"):
+     _register_flush(service)
+ 
+ 
+diff --git a/SASE_INTRA/holon-worker/worker/scheduler.py b/SASE_INTRA/holon-worker/worker/scheduler.py
+--- a/SASE_INTRA/holon-worker/worker/scheduler.py
++++ b/SASE_INTRA/holon-worker/worker/scheduler.py
+@@ -1,4 +1,5 @@
+ import logging
++import os
+ import time
+ from datetime import datetime
+ from uuid import NAMESPACE_URL, uuid5
+@@ -122,7 +123,16 @@
+     def _poll(self):
+         self._next_poll = time.monotonic() + 30
+         changed = False
+-        for service in ("steps", "asterion"):
++        services = ["steps", "asterion"]
++        if os.environ.get("HOLON_COMPUTORIUM_TOKEN"):
++            services.append("computorium")
++        else:
++            # Clear cached Computorium definitions when an operator disables it.
++            for key in list(self.schedule):
++                if key.startswith("remote:computorium:"):
++                    del self.schedule[key]
++                    changed = True
++        for service in services:
+             try:
+                 definitions = call_owner(service, "schedules/", timeout=3)["schedules"]
+                 desired = {}
+diff --git a/SASE_INTRA/holon-worker/supervisor.py b/SASE_INTRA/holon-worker/supervisor.py
+--- a/SASE_INTRA/holon-worker/supervisor.py
++++ b/SASE_INTRA/holon-worker/supervisor.py
+@@ -28,7 +28,7 @@
+             "-n",
+             "holon-fast@%h",
+             "-Q",
+-            "notifications,ticketing,asterion,steps.default,scheduled",
++            "notifications,ticketing,asterion,steps.default,computorium,scheduled",
+             "--concurrency",
+             os.environ.get("HOLON_FAST_CONCURRENCY", "2"),
+         ],
+diff --git a/SASE_INTRA/docker-compose-local.yml b/SASE_INTRA/docker-compose-local.yml
+--- a/SASE_INTRA/docker-compose-local.yml
++++ b/SASE_INTRA/docker-compose-local.yml
+@@ -58,6 +58,8 @@
+       HOLON_TICKETING_TOKEN: ${HOLON_TICKETING_TOKEN:-local-worker-ticketing-token}
+       HOLON_AUTH_TOKEN: ${HOLON_AUTH_TOKEN:-local-worker-auth-token}
+       HOLON_ASTRA_TOKEN: ${HOLON_ASTRA_TOKEN:-local-worker-astra-token}
++      HOLON_COMPUTORIUM_TOKEN: ${HOLON_COMPUTORIUM_TOKEN:-}
++      HOLON_COMPUTORIUM_URL: http://computorium-api:8000/computorium-api/internal/async/
+     depends_on:
+       task-redis:
+         condition: service_healthy
+diff --git a/SASE_INTRA/holon-worker/.env.example b/SASE_INTRA/holon-worker/.env.example
+--- a/SASE_INTRA/holon-worker/.env.example
++++ b/SASE_INTRA/holon-worker/.env.example
+@@ -93,3 +93,7 @@
+ 
+ # Astra and Quiz also inherit the shared SMTP account. Optional overrides use
+ # HOLON_ASTRA_SMTP_* and HOLON_QUIZ_SMTP_* with the same suffixes above.
++
++# Optional Computorium owner. Keep the token empty until owner migration and review.
++HOLON_COMPUTORIUM_TOKEN=
++HOLON_COMPUTORIUM_URL=http://computorium-api:8000/computorium-api/internal/async/
+diff --git a/SASE_INTRA/holon-worker/README.md b/SASE_INTRA/holon-worker/README.md
+--- a/SASE_INTRA/holon-worker/README.md
++++ b/SASE_INTRA/holon-worker/README.md
+@@ -425,3 +425,13 @@
+ `../holon-worker/shared` on `PYTHONPATH`. These tests validate owner receipts,
+ stable outbox identities, reset-token/outbox transactions and rollback, and
+ broker failure recovery without touching existing development databases.
++
++### Computorium deadline owner
++
++Optional onboarding uses the matched Computorium owner artifact. With its dedicated
++token configured, the existing Beat polls the owner's schedule and requests outbox
++flushes from the scheduled pool. The fast pool consumes `computorium` and dispatches
++the two versioned deadline tasks to the fixed internal owner endpoint. Leave
++`HOLON_COMPUTORIUM_TOKEN` empty until the owner has installed the matching
++`holon-tasks[django]` adapter and applied both migration graphs. The worker needs
++neither the owner's source tree nor PostgreSQL configuration.

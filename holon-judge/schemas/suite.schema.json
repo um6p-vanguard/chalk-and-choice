@@ -1,0 +1,359 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.holon.invalid/judge/v1/suite.schema.json",
+  "$defs": {
+    "value": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "integer",
+          "minimum": -1000000000000,
+          "maximum": 1000000000000
+        },
+        {
+          "type": "string",
+          "maxLength": 16384
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value"
+          },
+          "minItems": 0,
+          "maxItems": 64
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "holon.judge.suite.v1"
+        },
+        "version_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "mode": {
+          "const": "script"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "case_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "expected": {
+                "type": "string",
+                "maxLength": 16384
+              },
+              "comparison": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "exact",
+                      "whitespace"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "stdin": {
+                "type": "string",
+                "maxLength": 8192
+              }
+            },
+            "required": [
+              "case_id",
+              "expected",
+              "comparison",
+              "stdin"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "schema_version",
+        "version_id",
+        "mode",
+        "cases"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "holon.judge.suite.v1"
+        },
+        "version_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "mode": {
+          "const": "function"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "case_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "expected": {
+                "$ref": "#/$defs/value"
+              },
+              "comparison": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "exact",
+                          "whitespace",
+                          "json"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "const": "finite"
+                      },
+                      "dtype": {
+                        "enum": [
+                          "decimal",
+                          "integer",
+                          "boolean"
+                        ]
+                      },
+                      "shape": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 32
+                        },
+                        "minItems": 0,
+                        "maxItems": 4
+                      },
+                      "atol": {
+                        "type": "string",
+                        "pattern": "^-?(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+                      },
+                      "rtol": {
+                        "type": "string",
+                        "pattern": "^-?(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "dtype",
+                      "shape",
+                      "atol",
+                      "rtol"
+                    ]
+                  }
+                ]
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/value"
+                },
+                "minItems": 0,
+                "maxItems": 16
+              }
+            },
+            "required": [
+              "case_id",
+              "expected",
+              "comparison",
+              "args"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "schema_version",
+        "version_id",
+        "mode",
+        "cases"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "holon.judge.suite.v1"
+        },
+        "version_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "mode": {
+          "const": "class"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "case_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "expected": {
+                "$ref": "#/$defs/value"
+              },
+              "comparison": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "exact",
+                          "whitespace",
+                          "json"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "const": "finite"
+                      },
+                      "dtype": {
+                        "enum": [
+                          "decimal",
+                          "integer",
+                          "boolean"
+                        ]
+                      },
+                      "shape": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 32
+                        },
+                        "minItems": 0,
+                        "maxItems": 4
+                      },
+                      "atol": {
+                        "type": "string",
+                        "pattern": "^-?(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+                      },
+                      "rtol": {
+                        "type": "string",
+                        "pattern": "^-?(0|[1-9][0-9]{0,11})(\\.[0-9]{1,12})?$"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "dtype",
+                      "shape",
+                      "atol",
+                      "rtol"
+                    ]
+                  }
+                ]
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/value"
+                },
+                "minItems": 0,
+                "maxItems": 16
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                    },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/value"
+                      },
+                      "minItems": 0,
+                      "maxItems": 16
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "args"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 8
+              }
+            },
+            "required": [
+              "case_id",
+              "expected",
+              "comparison",
+              "args",
+              "steps"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "schema_version",
+        "version_id",
+        "mode",
+        "cases"
+      ]
+    }
+  ]
+}

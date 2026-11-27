@@ -1,0 +1,98 @@
+openapi: 3.1.0
+info:
+  title: Holon Shared Isolated Programming Judge
+  version: 1.0.0
+  description: Internal workload API. Terminal results require independent signature and identity verification.
+servers:
+  - url: /holon-judge-api/internal/v1
+paths:
+  /health/live:
+    get:
+      responses:
+        '200': { description: Process is alive }
+  /health/ready:
+    get:
+      responses:
+        '200': { description: Admissions are configured and durable storage is reachable }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /jobs/:
+    post:
+      security: [{ OwnerSubmit: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: ./schemas/job.schema.json }
+      responses:
+        '202': { $ref: '#/components/responses/Status' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '429':
+          description: Bounded admission capacity has been reached.
+          headers:
+            Retry-After: { schema: { type: integer } }
+          content:
+            application/json:
+              schema: { $ref: ./schemas/error.schema.json }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /jobs/{job_id}/:
+    parameters: [{ $ref: '#/components/parameters/Job' }]
+    get:
+      security: [{ OwnerRead: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Status' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /jobs/{job_id}/result/:
+    parameters: [{ $ref: '#/components/parameters/Job' }]
+    get:
+      security: [{ OwnerRead: [] }]
+      responses:
+        '200':
+          description: Immutable signed terminal receipt. Operational and cancelled receipts carry no cases.
+          content:
+            application/json:
+              schema: { $ref: ./schemas/result.schema.json }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /jobs/{job_id}/cancel/:
+    parameters: [{ $ref: '#/components/parameters/Job' }]
+    post:
+      security: [{ OwnerSubmit: [] }]
+      responses:
+        '202': { $ref: '#/components/responses/Status' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  securitySchemes:
+    OwnerSubmit: { type: http, scheme: bearer }
+    OwnerRead: { type: http, scheme: bearer }
+  parameters:
+    Job: { name: job_id, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Status:
+      description: Scoped status without source, private suite or code output.
+      content:
+        application/json:
+          schema: { $ref: ./schemas/status.schema.json }
+    Error:
+      description: Safe fixed error and correlation ID.
+      content:
+        application/json:
+          schema: { $ref: ./schemas/error.schema.json }
+    Unavailable:
+      description: Durable storage unavailable or admissions disabled.
+      content:
+        application/json:
+          schema: { $ref: ./schemas/error.schema.json }

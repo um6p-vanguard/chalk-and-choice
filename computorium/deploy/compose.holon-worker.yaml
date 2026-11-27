@@ -1,0 +1,41 @@
+# Optional contribution. Apply the reviewed platform patch to a rollout checkout
+# before using this overlay with the Holon root and compose.holon.yaml.
+x-worker-settings: &worker-settings
+  HOLON_WORKER_ENABLED: "true"
+  COMPUTORIUM_EVALUATION_WORKER_ENABLED: ${COMPUTORIUM_EVALUATION_WORKER_ENABLED:-false}
+  HOLON_WORKER_TOKEN: ${HOLON_COMPUTORIUM_TOKEN:?dedicated Computorium worker token}
+  COMPUTORIUM_OPERATIONS_TOKEN: ${COMPUTORIUM_OPERATIONS_TOKEN:-}
+  CELERY_BROKER_URL: redis://task-redis:6379/0
+  CELERY_RESULT_BACKEND: redis://task-redis:6379/1
+
+x-worker-image: &worker-image
+  target: worker-enabled
+  additional_contexts:
+    holon_shared: ${COMPUTORIUM_HOLON_SHARED_ROOT:?absolute path to patched holon-worker/shared}
+
+services:
+  computorium-migrate:
+    build: *worker-image
+    environment: *worker-settings
+  computorium-api:
+    build: *worker-image
+    environment: *worker-settings
+    # Internal owner endpoints use the Compose service name. Host API publishing is
+    # removed when enabling Worker. Browser ingress must allowlist only business paths.
+    ports: !reset []
+    depends_on:
+      task-redis: { condition: service_started }
+  computorium-web:
+    build:
+      args:
+        NEXT_PUBLIC_API_ORIGIN: ""
+    ports: !reset []
+  computorium-gateway:
+    image: nginx:1.27
+    ports: ["127.0.0.1:3109:8080"]
+    volumes:
+      - ${COMPUTORIUM_SOURCE_ROOT:?absolute path to computorium source}/deploy/nginx.worker-local.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      computorium-api: { condition: service_healthy }
+      computorium-web: { condition: service_started }
+    networks: [sase_network]

@@ -1,0 +1,11 @@
+# WP06 preflight
+
+27 November 2026. Workspace HEAD `1c0225f1eb5232d7e325cbdf610bfc0d8b17a6e2`. **The Computorium service, work-package docs, architecture and policy are untracked.** The tracked legacy tree is clean. A reviewed Git checkpoint is recommended to make the service baseline reproducible. Captured SHA-256 hashes of 207 tracked and untracked files before application changes. No applicable AGENTS.md was found. No staging, reset or commit occurred.
+
+Reviewed Holon Integration Policy v2.0, the amended WP00 domain, ERD, permissions, decisions, native pedagogy and sequencing, WP01–WP05 reports and preflights, and the Computorium authoring, delivery, API, integration and README contracts. Actual source confirms 37 domain models through migration 0011, WP05 offering/recipient locks and typed release revisions, WP03/04 immutable versioned publications and grant-scoped authoring. Learner projections will be built separately from source authoring serializers. Holon root and Auth HEADs are `f84d2d5eb2f17d6dc415684301fb4507d3128dd6` and `405b2485ab2b532d43c1b8e6ddc2b2bd514c77df`.
+
+Isolated `postgres:17` tmpfs on loopback 55439, with distinct migrator and runtime roles. The unchanged WP05 schema migrated through 0011 and seeded using `seed_demo --delivery`. Unchanged backend baseline **186 passed in 42.78 s**, Next production build passed, and **32 Chrome tests passed in 50.9 s**. Chrome ran against real Django/PostgreSQL with the existing synthetic session lookup. The measured counts match WP05. Python 3.10.12, Django 5.2.19, DRF 3.16.1, psycopg 3.3.9, Node 22.22.0, Next 16.4.6, React 19.3.1, TypeScript 7.0.2, Playwright 1.65.1, Chrome 153.0.8010.52.
+
+## Decision before implementation
+
+The [attempt contract](../../../computorium/ATTEMPT_CONTRACT.md) records the ordered eligibility and lifecycle decision table. Manual closure blocks new starts immediately. Existing eligible drafts can still save and submit against their original deadline while the release is closed. Cancellation and archiving block all new draft writes while preserving read-only history for a currently entitled owner. A later schedule, limit or accommodation change applies only to new attempts. Current revocation, enrollment and membership always take precedence. Expiry is derived from server time, leaving the draft intact for future owner reconciliation.

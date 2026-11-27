@@ -1,0 +1,191 @@
+[
+  {
+    "model": "foundation.principal",
+    "pk": 1006,
+    "fields": {
+      "normalized_email": "wp02-1006@computorium.example",
+      "display_name": "Section B teacher",
+      "local_active": true,
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "foundation.servicemembership",
+    "pk": "1dcd0bf5-879a-5060-b0e7-560bdf4170c6",
+    "fields": {
+      "principal": 1006,
+      "role": "educator",
+      "status": "active",
+      "provisioned_by": "synthetic-wp02",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.principal",
+    "pk": 1007,
+    "fields": {
+      "normalized_email": "wp02-1007@computorium.example",
+      "display_name": "Group mentor",
+      "local_active": true,
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "foundation.servicemembership",
+    "pk": "04785eaa-2168-5cea-9701-6cac3dc00869",
+    "fields": {
+      "principal": 1007,
+      "role": "educator",
+      "status": "active",
+      "provisioned_by": "synthetic-wp02",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.courseadministration",
+    "pk": "56c6a290-f4d0-5cf6-9233-ca49aecadfb6",
+    "fields": {
+      "course": "d4bb90a6-9239-562f-a740-ab01c12cee56",
+      "principal": 1005,
+      "valid_from": "2026-09-01T00:00:00Z",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.teachingassignment",
+    "pk": "62015733-80ee-5800-9941-302e096f75f3",
+    "fields": {
+      "principal": 1006,
+      "offering": "f419b310-edd2-5d59-9308-3810234dd597",
+      "section": "3a5b9123-f271-5af8-936c-dc0438b9d801",
+      "role": "instructor",
+      "valid_from": "2026-09-01T00:00:00Z",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.studygroup",
+    "pk": "3a81dc95-0e67-5f90-857f-3b9277f1fb20",
+    "fields": {
+      "offering": "f419b310-edd2-5d59-9308-3810234dd597",
+      "section": "175dfef8-929e-5261-b3e4-c35bbb66a49c",
+      "code": "TEAM-A",
+      "title": "Study team A",
+      "status": "active",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.groupmembership",
+    "pk": "285a888d-f160-5d0b-8b20-f3f40bb35c67",
+    "fields": {
+      "offering": "f419b310-edd2-5d59-9308-3810234dd597",
+      "group": "3a81dc95-0e67-5f90-857f-3b9277f1fb20",
+      "enrollment": "a2871bfd-6f4b-5e72-a38e-1cf45b89f597",
+      "valid_from": "2026-09-01T00:00:00Z",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.studygroup",
+    "pk": "3965c387-cf53-5efc-998f-823a917ff671",
+    "fields": {
+      "offering": "f419b310-edd2-5d59-9308-3810234dd597",
+      "section": "3a5b9123-f271-5af8-936c-dc0438b9d801",
+      "code": "TEAM-B",
+      "title": "Study team B",
+      "status": "active",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.groupmembership",
+    "pk": "4bcd898e-5412-5b19-9842-1a4411b1e6cb",
+    "fields": {
+      "offering": "f419b310-edd2-5d59-9308-3810234dd597",
+      "group": "3965c387-cf53-5efc-998f-823a917ff671",
+      "enrollment": "afd44c29-115b-5bb6-b354-36c0601c749d",
+      "valid_from": "2026-09-01T00:00:00Z",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.mentorassignment",
+    "pk": "ed5a43f4-3c1e-54b6-9dd9-d6d409820df8",
+    "fields": {
+      "offering": "f419b310-edd2-5d59-9308-3810234dd597",
+      "group": "3a81dc95-0e67-5f90-857f-3b9277f1fb20",
+      "principal": 1007,
+      "valid_from": "2026-09-01T00:00:00Z",
+      "can_review": false,
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.cohort",
+    "pk": "e30c820c-8c9d-598c-a2d0-910da2d99edc",
+    "fields": {
+      "name": "Local computing intake 2026",
+      "source": "local",
+      "admitting_year": 2026,
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.cohortmembership",
+    "pk": "5cb28ea5-d371-5ac2-b6de-3b3b6ee9e7c5",
+    "fields": {
+      "cohort": "e30c820c-8c9d-598c-a2d0-910da2d99edc",
+      "principal": 1001,
+      "valid_from": "2026-09-01T00:00:00Z",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.learnerset",
+    "pk": "14dfda13-e2eb-5be1-84c5-f00d41d7c359",
+    "fields": {
+      "offering": "f419b310-edd2-5d59-9308-3810234dd597",
+      "name": "Explicit COMP101 population",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  },
+  {
+    "model": "foundation.learnersetmember",
+    "pk": "5087c21d-b6f0-51bc-96f9-db3b168b00a0",
+    "fields": {
+      "offering": "f419b310-edd2-5d59-9308-3810234dd597",
+      "learner_set": "14dfda13-e2eb-5be1-84c5-f00d41d7c359",
+      "enrollment": "a2871bfd-6f4b-5e72-a38e-1cf45b89f597",
+      "created_at": "2026-09-01T00:00:00Z",
+      "updated_at": "2026-09-01T00:00:00Z",
+      "revision": 1
+    }
+  }
+]

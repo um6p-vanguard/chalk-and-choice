@@ -1,0 +1,9 @@
+Django>=5.2,<5.3
+djangorestframework>=3.16,<3.17
+psycopg[binary]>=3.2,<4
+redis>=6,<8
+dj-database-url>=2.3,<4
+django-cors-headers>=4.7,<5
+gunicorn>=23,<24
+pytest>=8,<9
+pytest-django>=4.11,<5
